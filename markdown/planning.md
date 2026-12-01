@@ -4,13 +4,15 @@
 
 The objective of the Microservice Build Pipeline problem is to determine the minimum amount of time to build an entire system consisting of $n$ microservices. We are given a collection of microservices, where each service has an associated build time, as well as a set of directed dependency edges indicating which services must be completed before others can begin building. We represent this system as a directed graph $D = (V,E)$, where each vertex represents a microservice and each directed edge $(u,v)$ indicates that service $v$ depends on service $u$. Each vertex $v$ also has an associated nonnegative build duration $t(v)$.
 
+In our implementation, the input is given as the number of services $n$ (labeled $0$ to $n-1$), a list of $n$ build durations, and a list of directed edges $(u,v)$.
+
 Immediately, we want to determine whether or not the dependency graph contains a directed cycle. If a cycle exists, then the build pipeline is invalid because at least one service would depend, directly or indirectly, on itself. If the graph has no cycles, then we must determine the critical path, which is the longest-duration path through the dependency graph. Since independent microservices can be built simultaneously, the critical path determines the minimum possible time required to complete the entire build.
 
 As an additional optimization objective, we want to identify the single dependency edge whose removal would produce the greatest reduction in the total build time. We assume that an edge can only be removed if the corresponding dependency is genuinely unnecessary, since removing a required dependency could result in an invalid build.
 
 ## Baseline Solution
 
-We implemented a brute-force approach that explores every possible directed path in the dependency graph using DFS (Depth-First Search). It first checks whether the dependency graph contains a directed cycle. If a cycle is detected, then the algorithm reports that the build pipeline is invalid.
+We implemented a brute-force approach that explores every possible directed path in the dependency graph using DFS (Depth-First Search). It first checks whether the dependency graph contains a directed cycle, using a DFS that runs in $O(n+m)$ time. If a cycle is detected, then the algorithm reports that the build pipeline is invalid.
 
 If the graph contains no cycles, the algorithm identifies all starting vertices, which are vertices with an indegree of zero. It begins a DFS traversal from each of these vertices. During each traversal, we keep track of the current path and the sum of the build durations of all services along that path. Whenever a path has a greater total duration than the longest path found so far, we update the maximum build time and save a copy of the current path.
 
@@ -82,15 +84,15 @@ Algorithm buildPipelineBaseline(D, durations):
             best_edge = (u, v)
 
     return original_time, original_path, best_edge
-```
-
+``
+ 
 ## Algorithmic Strategy
 
 We use topological sorting to process services in dependency order and dynamic programming to reuse the finish times already calculated. This lets us process each service once instead of checking every possible ordering. We assume that independent services can build at the same time, with no limit on available workers.
 
 First, we count each service's dependencies. This count is called its indegree. Services with no dependencies go into a queue. For each service $v$, we store its earliest finish time $finish(v)$ and a previous service, called its predecessor, to help trace the critical path.
 
-We start with $finish(v) = t(v)$. For each edge $(u,v)$, we compare $finish(v)$ with $finish(u) + t(v)$. If the second value is larger, we save it and record u as the predecessor. We then lower $v$'s indegree by one and add $v$ to the queue when the count reaches zero.
+We start with $finish(v) = t(v)$. For each edge $(u,v)$, we compare $finish(v)$ with $finish(u) + t(v)$. If the second value is at least as large, we save it and record $u$ as the predecessor. Using "at least as large" instead of "larger" ensures that every service with dependencies gets a predecessor even when build times are zero, so the traced critical path always starts at a service with no dependencies. We then lower $v$'s indegree by one and add $v$ to the queue when the count reaches zero.
 
 The rule is $finish(v) = t(v) + max(finish(u))$, where $u$ is a direct dependency of $v$. If $v$ has no dependencies, we use zero for the maximum. This works because a service can start as soon as all of its dependencies finish.
 
@@ -117,7 +119,7 @@ Algorithm analyzePipeline(D, durations, ignored_edge = NONE):
             if (u, v) is ignored_edge:
                 continue
 
-            if finish[u] + durations[v] > finish[v]:
+            if finish[u] + durations[v] >= finish[v]:
                 finish[v] = finish[u] + durations[v]
                 predecessor[v] = u
 
@@ -169,7 +171,7 @@ Algorithm buildPipelineEfficient(D, durations):
 
 Let $n$ be the number of services and $m$ be the number of dependency edges. We store each service's outgoing edges in a list and assume each calculation with build times takes constant time.
 
-For the baseline solution, we use DFS (Depth-First Search) to explore every possible directed path in the graph. In the worst case, a DAG (directed acyclic graph) can contain exponentially many possible paths, growing up to $O(2^n)$. Since maintaining and copying each path can require up to $O(n)$ time, the worst-case time complexity is $O(n2^n)$.
+For the baseline solution, we use DFS (Depth-First Search) to explore every possible directed path in the graph. In the worst case, a DAG (directed acyclic graph) can contain exponentially many possible paths, growing up to $O(2^n)$. For example, a fully connected DAG, where every service $i$ has an edge to every service $j > i$, contains $2^{n-1}$ directed paths. Since maintaining and copying each path can require up to $O(n)$ time, the worst-case time complexity is $O(n2^n)$. The initial cycle check takes only $O(n+m)$ time, so it is dominated by the path enumeration.
 
 For the baseline bonus, the algorithm repeats this process for every edge in the graph. Since there are $m$ edges, the worst-case time complexity becomes $O((m+1)n2^n)$.
 
