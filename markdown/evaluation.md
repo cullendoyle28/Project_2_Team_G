@@ -21,18 +21,18 @@ We compare the two algorithms using `benchmark.py`. All times are the mean over 
 ### Worst-case comparison
 Because the baseline's running time depends on the number of directed paths, we test it on its worst case: a fully connected DAG, where every service $i$ has an edge to every service $j > i$. Such a graph with $n$ services has $m = n(n-1)/2$ edges and $2^{n-1}$ directed paths. The baseline becomes impractical very quickly on these graphs, so we vary $n$ from 2 to 24 services. The left plot shows execution time on a linear scale, while the right plot uses a logarithmic y-axis.
  
-| ![Benchmark Plot (Linear Scale)](benchmark_plot.png) | ![Benchmark Plot (Log Scale)](benchmark_plot_log.png) |
+| ![Benchmark Plot (Linear Scale)](src/benchmark_plot.png) | ![Benchmark Plot (Log Scale)](src/benchmark_plot_log.png) |
 |---|---|
  
 ### Proposed algorithm on large graphs
 To test the proposed algorithm's $\mathcal{O}(n+m)$ claim, we ran it alone on much larger random DAGs: sparse graphs with $m = 5n$ (up to $n = 300{,}000$ services and 1.5 million edges), and denser graphs with $m = n^2/10$ (up to $n = 1{,}500$ services and 225,000 edges). The plot uses log scales on both axes against $n + m$, with a dashed reference line of slope 1 (linear time).
  
-![Proposed Algorithm Scaling](benchmark_scaling.png)
+![Proposed Algorithm Scaling](src/benchmark_scaling.png)
  
 ### Bonus (edge removal)
 The bonus runs the base calculation once on the original graph and once per edge. The left plot compares both bonus implementations on fully connected DAGs with $n$ from 2 to 17 (the baseline bonus is much slower, so its range is smaller). The right plot shows the proposed bonus on larger random DAGs with $m = 5n$, for $n$ from 20 to 640.
  
-![Bonus Benchmark Plots](benchmark_bonus.png)
+![Bonus Benchmark Plots](src/benchmark_bonus.png)
  
 ## Analysis
 The empirical data aligns with our theoretical complexity analysis (`planning.md`):
