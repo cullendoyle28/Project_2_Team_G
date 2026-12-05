@@ -51,7 +51,7 @@ Finally, we compare the edge-removal bonus. The left plot compares both bonus im
 
 ## Correctness Analysis
 
-All algorithms produce the correct build time and critical path for tested DAGs, and both return `INVALID` for graphs containing directed cycles.
+All algorithms produce the correct build time and critical path for tested DAGs, and both return `INVALID` for graphs containing cycles.
 
 **Brute Force Algorithm.** The Brute Force Algorithm returns a longest path because it checks for a cycle and then explores every directed path beginning at every source vertex. It retains the path with the greatest sum of service durations, so no valid path can produce a larger build time.
 
@@ -61,12 +61,12 @@ All algorithms produce the correct build time and critical path for tested DAGs,
 
 ## Complexity Analysis
 
-**Brute Force Algorithm.** Checking for cycles takes $O(n+m)$. Exploring all directed paths in a dense DAG takes $O(n2^n)$ in the worst case because the graph can contain exponentially many paths. Cycle detection and adjacency construction require $O(n+m)$ auxiliary space.
+**Brute Force Algorithm.** Checking for cycles takes $O(n+m)$. Exploring all directed paths in a dense DAG takes $O(n2^n)$ in the worst case because the graph can contain exponentially many paths. Cycle detection and adjacency construction require $O(n+m)$ space.
 
-**Graph-Based Algorithm.** Constructing the adjacency lists and indegrees takes $O(n+m)$. Topological sorting and dynamic programming process every service and edge once, giving $O(n+m)$ time and $O(n+m)$ auxiliary space. Reconstructing the critical path takes $O(n)$.
+**Graph-Based Algorithm.** Constructing the adjacency lists and indegrees takes $O(n+m)$. Topological sorting and dynamic programming process every service and edge once, giving $O(n+m)$ time and $O(n+m)$ space. Reconstructing the critical path takes $O(n)$.
 
-**Bonus Edge Removal.** The baseline bonus considers every edge and reruns the $O(n2^n)$ path enumeration, giving $O((m+1)n2^n)$ in the worst case. The proposed bonus reruns the $O(n+m)$ calculation once for every edge, giving $O((m+1)(n+m))$ time and $O(n+m)$ auxiliary space for each run.
+**Bonus Edge Removal.** The baseline bonus considers every edge and reruns the $O(n2^n)$ path enumeration, giving $O((m+1)n2^n)$ in the worst case. The proposed bonus reruns the $O(n+m)$ calculation once for every edge, giving $O((m+1)(n+m))$ time and $O(n+m)$ space for each run.
 
 ## Conclusion
 
-Our experiments show that the choice of algorithm significantly affects Microservice Build Pipeline performance. The brute-force baseline guarantees a longest path by exhausting all valid paths, but its worst-case exponential running time makes it impractical for dense graphs beyond roughly 25 services. The proposed graph-based algorithm achieves the same objective using topological sorting and dynamic programming, with $O(n+m)$ time and scaling to graphs with hundreds of thousands of services. The bonus follows the same pattern: removing edges makes the proposed algorithm more expensive by a factor of $m$, but it remains far faster than rerunning exhaustive path enumeration. Random tests, unit tests, and benchmark measurements support our conclusion that the graph-based algorithm is the most efficient and practical solution.
+Our experiments show that the choice of algorithm significantly affects the performance Microservice Build Pipeline problem. The brute-force baseline guarantees a longest path by exhausting all valid paths, but its worst-case exponential running time makes it impractical for dense graphs beyond like 25 services. The proposed graph-based algorithm achieves the same objective using topological sorting and dynamic programming, with $O(n+m)$ time and scaling to graphs with hundreds of thousands of services. The bonus follows the same pattern: removing edges makes the proposed algorithm more expensive by a factor of $m$, but it remains far faster than rerunning exhaustive path enumeration. Random tests, unit tests, and benchmark measurements support our conclusion that the graph-based algorithm is the most efficient and practical solution.
