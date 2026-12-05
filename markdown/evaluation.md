@@ -21,7 +21,7 @@ We compare the two algorithms using `benchmark.py`. All times are the mean over 
 ### Worst-case comparison
 Because the baseline's running time depends on the number of directed paths, we test it on its worst case: a fully connected DAG, where every service $i$ has an edge to every service $j > i$. Such a graph with $n$ services has $m = n(n-1)/2$ edges and $2^{n-1}$ directed paths. The baseline becomes impractical very quickly on these graphs, so we vary $n$ from 2 to 24 services. The left plot shows execution time on a linear scale, while the right plot uses a logarithmic y-axis.
  
-| ![Benchmark Plot (Linear Scale)](src/benchmark_plot.png) | ![Benchmark Plot (Log Scale)](src/benchmark_plot_log.png) |
+| [![Benchmark Plot (Linear Scale)](src/benchmark_plot.png)](src/bench_plot.png) | ![Benchmark Plot (Log Scale)](src/benchmark_plot_log.png) |
 |---|---|
  
 ### Proposed algorithm on large graphs
